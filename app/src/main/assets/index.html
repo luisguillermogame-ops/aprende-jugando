@@ -40,28 +40,25 @@
     }
 
     #screen-game {
-      background: #0b192c;
+      background: #bfe8f7;
       display: none;
-      align-items: center;
-      justify-content: center;
+      width: 100vw;
+      height: 100vh;
     }
-    #screen-game.active { display: flex; }
+    #screen-game.active { display: block; }
 
     .board-frame {
       position: relative;
       width: 100%;
-      max-width: 460px;
       height: 100%;
-      max-height: 860px;
       overflow: hidden;
       background: #bfe8f7;
     }
     .board-img {
+      display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 52%;
-      transform: scale(1.18);
+      object-fit: fill;
       user-select: none;
       -webkit-user-drag: none;
     }
@@ -74,26 +71,32 @@
       padding: 0;
     }
     .hit:active {
-      background: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.35);
       border-radius: 14px;
     }
 
-    .n1  { left: 22%; top: 34%; width: 17%; height: 7%; }
-    .n2  { left: 41.5%; top: 34%; width: 17%; height: 7%; }
-    .n3  { left: 61%; top: 34%; width: 17%; height: 7%; }
-    .n4  { left: 22%; top: 42%; width: 17%; height: 7%; }
-    .n5  { left: 41.5%; top: 42%; width: 17%; height: 7%; }
-    .n6  { left: 61%; top: 42%; width: 17%; height: 7%; }
-    .n7  { left: 22%; top: 50%; width: 17%; height: 7%; }
-    .n8  { left: 41.5%; top: 50%; width: 17%; height: 7%; }
-    .n9  { left: 61%; top: 50%; width: 17%; height: 7%; }
-    .n10 { left: 41.5%; top: 58%; width: 17%; height: 7%; }
+    /* Números 1-10 calibrados sobre la captura */
+    .n1  { left: 6%;    top: 39.2%; width: 26%; height: 9.2%; }
+    .n2  { left: 37%;   top: 39.2%; width: 26%; height: 9.2%; }
+    .n3  { left: 68%;   top: 39.2%; width: 26%; height: 9.2%; }
 
-    .va { left: 30%; top: 73%; width: 18%; height: 7.5%; }
-    .ve { left: 52%; top: 73%; width: 18%; height: 7.5%; }
-    .vi { left: 20%; top: 82%; width: 18%; height: 7.5%; }
-    .vo { left: 41%; top: 82%; width: 18%; height: 7.5%; }
-    .vu { left: 62%; top: 82%; width: 18%; height: 7.5%; }
+    .n4  { left: 6%;    top: 48.8%; width: 26%; height: 9.2%; }
+    .n5  { left: 37%;   top: 48.8%; width: 26%; height: 9.2%; }
+    .n6  { left: 68%;   top: 48.8%; width: 26%; height: 9.2%; }
+
+    .n7  { left: 6%;    top: 58.4%; width: 26%; height: 9.2%; }
+    .n8  { left: 37%;   top: 58.4%; width: 26%; height: 9.2%; }
+    .n9  { left: 68%;   top: 58.4%; width: 26%; height: 9.2%; }
+
+    .n10 { left: 37%;   top: 68.0%; width: 26%; height: 9.2%; }
+
+    /* Vocales en minúscula: a, e, i, o, u */
+    .va  { left: 20.5%; top: 82.2%; width: 27.5%; height: 8.6%; }
+    .ve  { left: 52.0%; top: 82.2%; width: 27.5%; height: 8.6%; }
+
+    .vi  { left: 5.5%;  top: 91.5%; width: 26.5%; height: 8.2%; }
+    .vo  { left: 36.5%; top: 91.5%; width: 27.0%; height: 8.2%; }
+    .vu  { left: 67.5%; top: 91.5%; width: 26.5%; height: 8.2%; }
 
     .back-btn {
       position: absolute;
@@ -103,7 +106,7 @@
       padding: 7px 14px;
       border-radius: 999px;
       border: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.58);
       color: #fff;
       font-size: 14px;
       font-weight: 700;
