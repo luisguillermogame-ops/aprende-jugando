@@ -316,5 +316,46 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  function hablarNino(texto) {
+    if (!texto) return;
+    const limpio = String(texto).trim().toLowerCase();
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      window.AndroidBridge.speak(limpio);
+      return;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = 'es-ES';
+      window.speechSynthesis.speak(u);
+    }
+  }
+  window.hablarNino = hablarNino;
+
+  document.addEventListener('click', function(e) {
+    const target = e.target.closest('button, .card, .tile, .item, .vocal, .vowel, .numero, .number, [data-speak], [data-value], [data-sound], a, div, span');
+    if (!target) return;
+
+    const attrVal = target.getAttribute('data-speak') || target.getAttribute('data-value') || target.getAttribute('data-sound');
+    if (attrVal) {
+      hablarNino(attrVal);
+      return;
+    }
+
+    const raw = (target.innerText || target.textContent || '').trim();
+    const vowels = ['a', 'e', 'i', 'o', 'u'];
+    const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+    const low = raw.toLowerCase();
+
+    if (vowels.includes(low) || numbers.includes(low)) {
+      hablarNino(low);
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
