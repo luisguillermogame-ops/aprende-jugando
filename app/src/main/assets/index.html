@@ -2,360 +2,175 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Números y Vocales</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aprende Jugando</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      font-family: "Comic Sans MS", "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 82% 10%, #fde047 0 28px, rgba(253,224,71,0.35) 30px 44px, transparent 46px),
-        linear-gradient(180deg, #a7e0f7 0%, #d4f1fc 68%, #9be07b 68%, #6ec454 100%);
-      text-align: center;
-      overflow-x: hidden;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+    }
+    .screen {
+      display: none;
       position: relative;
-      padding: 12px 14px 28px;
+      width: 100vw;
+      height: 100vh;
     }
+    .screen.active { display: block; }
 
-    /* Decoraciones del cielo */
-    .sky-deco {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
+    #screen-home {
+      background: url('portada.jpg') center top / cover no-repeat;
     }
-    .rainbow {
+    .play-zone {
       position: absolute;
-      top: 10px;
       left: 50%;
-      transform: translateX(-50%);
-      width: 220px;
-      height: 110px;
-      border-radius: 120px 120px 0 0;
-      background:
-        radial-gradient(circle at 50% 100%,
-          transparent 0 58px,
-          #a855f7 59px 67px,
-          #3b82f6 68px 76px,
-          #22c55e 77px 85px,
-          #facc15 86px 94px,
-          #fb923c 95px 103px,
-          #f87171 104px 110px,
-          transparent 111px);
-      opacity: 0.9;
-    }
-    .cloud {
-      position: absolute;
-      background: #ffffff;
-      border-radius: 999px;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.04);
-    }
-    .cloud::before, .cloud::after {
-      content: "";
-      position: absolute;
-      background: #ffffff;
-      border-radius: 50%;
-    }
-    .cloud.c1 { width: 90px; height: 34px; top: 58px; left: 10px; }
-    .cloud.c1::before { width: 42px; height: 42px; top: -18px; left: 12px; }
-    .cloud.c1::after { width: 32px; height: 32px; top: -12px; right: 12px; }
-
-    .cloud.c2 { width: 82px; height: 32px; top: 62px; right: 12px; }
-    .cloud.c2::before { width: 38px; height: 38px; top: -16px; left: 14px; }
-    .cloud.c2::after { width: 28px; height: 28px; top: -10px; right: 10px; }
-
-    .sun-emoji { position: absolute; top: 20px; right: 18%; font-size: 2.3rem; }
-    .star-emoji { position: absolute; top: 24px; left: 16%; font-size: 1.8rem; }
-    .deco { position: absolute; font-size: 1.45rem; }
-    .d-butter { top: 34%; left: 6px; }
-    .d-chick { top: 36%; right: 6px; }
-    .d-flower { top: 59%; left: 6px; }
-    .d-balloon { top: 62%; right: 6px; }
-    .d-bug { bottom: 18%; left: 6px; }
-    .d-rocket { bottom: 18%; right: 6px; }
-
-    /* Contenido principal */
-    .app {
-      position: relative;
-      z-index: 1;
-      max-width: 420px;
-      margin: 0 auto;
-    }
-
-    /* Título colorido */
-    #estado {
-      margin: 42px 0 18px;
-      min-height: 64px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 2px;
-      flex-wrap: wrap;
-      font-size: 3.1rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      line-height: 1;
-      text-transform: lowercase;
-      -webkit-text-stroke: 2px #4c1d95;
-      text-shadow: 0 4px 0 rgba(0,0,0,0.18);
-    }
-    .titulo-colores span { display: inline-block; }
-
-    /* Pantalla de inicio */
-    #menu {
-      margin-top: 90px;
-      background: rgba(255,255,255,0.88);
-      border-radius: 26px;
-      padding: 28px 20px;
-      box-shadow: 0 10px 0 rgba(0,0,0,0.08);
-      border: 4px solid #fff;
-    }
-    #menu h1 {
-      margin: 0 0 18px;
-      font-size: 2rem;
-      color: #1d4ed8;
-    }
-    .btn-play {
-      font-size: 2rem;
-      font-weight: 900;
-      padding: 16px 46px;
+      top: 36.5%;
+      transform: translate(-50%, -50%);
+      width: 46%;
+      height: 11%;
       border: 0;
       border-radius: 22px;
-      background: linear-gradient(180deg, #ff7a7a, #ef4444);
-      color: #fff;
-      box-shadow: 0 7px 0 #b91c1c, 0 12px 18px rgba(0,0,0,0.2);
+      background: transparent;
       cursor: pointer;
-    }
-    .btn-play:active {
-      transform: translateY(4px);
-      box-shadow: 0 3px 0 #b91c1c;
     }
 
-    /* Cuadrícula de 3 columnas tipo bloques 3D */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      padding: 0 18px;
-    }
-    .card {
-      aspect-ratio: 1 / 1;
-      border-radius: 22px;
-      border: 3px solid rgba(255,255,255,0.75);
-      font-size: 2.8rem;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 3px 0 rgba(0,0,0,0.25);
-      cursor: pointer;
-      display: flex;
+    #screen-game {
+      background: #0b192c;
+      display: none;
       align-items: center;
       justify-content: center;
+    }
+    #screen-game.active { display: flex; }
+
+    .board-frame {
       position: relative;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      max-height: 860px;
+      overflow: hidden;
+      background: #bfe8f7;
     }
-    .card::after {
-      content: "";
+    .board-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 52%;
+      transform: scale(1.18);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .hit {
       position: absolute;
-      top: 6px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .hit:active {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+    }
+
+    .n1  { left: 22%; top: 34%; width: 17%; height: 7%; }
+    .n2  { left: 41.5%; top: 34%; width: 17%; height: 7%; }
+    .n3  { left: 61%; top: 34%; width: 17%; height: 7%; }
+    .n4  { left: 22%; top: 42%; width: 17%; height: 7%; }
+    .n5  { left: 41.5%; top: 42%; width: 17%; height: 7%; }
+    .n6  { left: 61%; top: 42%; width: 17%; height: 7%; }
+    .n7  { left: 22%; top: 50%; width: 17%; height: 7%; }
+    .n8  { left: 41.5%; top: 50%; width: 17%; height: 7%; }
+    .n9  { left: 61%; top: 50%; width: 17%; height: 7%; }
+    .n10 { left: 41.5%; top: 58%; width: 17%; height: 7%; }
+
+    .va { left: 30%; top: 73%; width: 18%; height: 7.5%; }
+    .ve { left: 52%; top: 73%; width: 18%; height: 7.5%; }
+    .vi { left: 20%; top: 82%; width: 18%; height: 7.5%; }
+    .vo { left: 41%; top: 82%; width: 18%; height: 7.5%; }
+    .vu { left: 62%; top: 82%; width: 18%; height: 7.5%; }
+
+    .back-btn {
+      position: absolute;
+      top: 12px;
       left: 12px;
-      right: 12px;
-      height: 12px;
+      z-index: 10;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.38);
+      border: 0;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
     }
-    .card:active, .card.pop {
-      transform: scale(0.92) translateY(4px);
-    }
-
-    /* Colores de cada bloque */
-    .c-red    { background: linear-gradient(180deg, #ff6b6b, #ef4444); box-shadow: 0 7px 0 #b91c1c; }
-    .c-orange { background: linear-gradient(180deg, #ffb347, #f97316); box-shadow: 0 7px 0 #c2410c; }
-    .c-yellow { background: linear-gradient(180deg, #ffe066, #facc15); box-shadow: 0 7px 0 #a16207; }
-    .c-green  { background: linear-gradient(180deg, #86ef5a, #4ade80); box-shadow: 0 7px 0 #15803d; }
-    .c-teal   { background: linear-gradient(180deg, #5eead4, #14b8a6); box-shadow: 0 7px 0 #0f766e; }
-    .c-blue   { background: linear-gradient(180deg, #60a5fa, #2563eb); box-shadow: 0 7px 0 #1d4ed8; }
-    .c-purple { background: linear-gradient(180deg, #c084fc, #9333ea); box-shadow: 0 7px 0 #6b21a8; }
-    .c-pink   { background: linear-gradient(180deg, #f9a8d4, #ec4899); box-shadow: 0 7px 0 #be185d; }
-    .c-coral  { background: linear-gradient(180deg, #fb9278, #f97352); box-shadow: 0 7px 0 #c2410c; }
-    .c-lime   { background: linear-gradient(180deg, #bef264, #84cc16); box-shadow: 0 7px 0 #4d7c0f; }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="sky-deco">
-    <div class="rainbow"></div>
-    <div class="star-emoji">⭐</div>
-    <div class="sun-emoji">🌞</div>
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-    <div class="deco d-butter">🦋</div>
-    <div class="deco d-chick">🐥</div>
-    <div class="deco d-flower">🌸</div>
-    <div class="deco d-balloon">🎈</div>
-    <div class="deco d-bug">🐛</div>
-    <div class="deco d-rocket">🚀</div>
-  </div>
+  <section id="screen-home" class="screen active">
+    <button class="play-zone" aria-label="Jugar" onclick="irAJuego()"></button>
+  </section>
 
-  <div class="app">
-    <div id="menu">
-      <h1>Aprende Jugando</h1>
-      <button class="btn-play" id="playBtn">Play</button>
-    </div>
+  <section id="screen-game" class="screen">
+    <div class="board-frame">
+      <button class="back-btn" onclick="irAInicio()">Inicio</button>
+      <img class="board-img" src="tablero.jpg" alt="Números y vocales" />
 
-    <div id="juego" class="hidden">
-      <div id="estado" class="titulo-colores"></div>
-      <div class="grid" id="tablero"></div>
+      <button class="hit n1"  data-speak="uno"></button>
+      <button class="hit n2"  data-speak="dos"></button>
+      <button class="hit n3"  data-speak="tres"></button>
+      <button class="hit n4"  data-speak="cuatro"></button>
+      <button class="hit n5"  data-speak="cinco"></button>
+      <button class="hit n6"  data-speak="seis"></button>
+      <button class="hit n7"  data-speak="siete"></button>
+      <button class="hit n8"  data-speak="ocho"></button>
+      <button class="hit n9"  data-speak="nueve"></button>
+      <button class="hit n10" data-speak="diez"></button>
+
+      <button class="hit va" data-speak="a"></button>
+      <button class="hit ve" data-speak="e"></button>
+      <button class="hit vi" data-speak="i"></button>
+      <button class="hit vo" data-speak="o"></button>
+      <button class="hit vu" data-speak="u"></button>
     </div>
-  </div>
+  </section>
 
   <script>
-    const items = [
-      { label: "1",  speech: "uno",    color: "c-red" },
-      { label: "2",  speech: "dos",    color: "c-orange" },
-      { label: "3",  speech: "tres",   color: "c-yellow" },
-      { label: "4",  speech: "cuatro", color: "c-green" },
-      { label: "5",  speech: "cinco",  color: "c-teal" },
-      { label: "6",  speech: "seis",   color: "c-blue" },
-      { label: "7",  speech: "siete",  color: "c-purple" },
-      { label: "8",  speech: "ocho",   color: "c-pink" },
-      { label: "9",  speech: "nueve",  color: "c-coral" },
-      { label: "10", speech: "diez",   color: "c-lime" },
-      { label: "a",  speech: "a",      color: "c-yellow" },
-      { label: "e",  speech: "e",      color: "c-blue" },
-      { label: "i",  speech: "i",      color: "c-purple" },
-      { label: "o",  speech: "o",      color: "c-teal" },
-      { label: "u",  speech: "u",      color: "c-yellow" }
-    ];
-
-    const paletaLetras = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#a855f7", "#ec4899"];
-
-    function pintarTitulo(texto) {
-      const estado = document.getElementById("estado");
-      estado.innerHTML = "";
-      [...texto.toUpperCase()].forEach((ch, i) => {
-        const span = document.createElement("span");
-        span.textContent = ch;
-        span.style.color = paletaLetras[i % paletaLetras.length];
-        estado.appendChild(span);
-      });
+    function hablarNino(texto) {
+      if (!texto) return;
+      const limpio = String(texto).trim().toLowerCase();
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+        window.AndroidBridge.speak(limpio);
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(limpio);
+        u.lang = 'es-ES';
+        window.speechSynthesis.speak(u);
+      }
     }
 
-    function hablar(texto) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(texto);
-      utter.lang = "es-ES";
-      utter.rate = 0.9;
-      window.speechSynthesis.speak(utter);
+    function irAJuego() {
+      document.getElementById('screen-home').classList.remove('active');
+      document.getElementById('screen-game').classList.add('active');
+      hablarNino('números y vocales');
     }
 
-    document.getElementById("playBtn").addEventListener("click", () => {
-      document.getElementById("menu").classList.add("hidden");
-      document.getElementById("juego").classList.remove("hidden");
-      pintarTitulo("JUEGA");
+    function irAInicio() {
+      document.getElementById('screen-game').classList.remove('active');
+      document.getElementById('screen-home').classList.add('active');
+    }
 
-      const tablero = document.getElementById("tablero");
-      tablero.innerHTML = "";
-      items.forEach(({ label, speech, color }) => {
-        const btn = document.createElement("button");
-        btn.className = "card " + color;
-        btn.textContent = label;
-        btn.addEventListener("click", () => {
-          btn.classList.remove("pop");
-          void btn.offsetWidth;
-          btn.classList.add("pop");
-          pintarTitulo(speech);
-          hablar(speech);
-        });
-        tablero.appendChild(btn);
-      });
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-speak]');
+      if (!btn) return;
+      hablarNino(btn.getAttribute('data-speak'));
     });
   </script>
-
-
-<script>
-(function() {
-  function hablarNino(texto) {
-    if (!texto) return;
-    const limpio = String(texto).trim().toLowerCase();
-    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
-      window.AndroidBridge.speak(limpio);
-      return;
-    }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(limpio);
-      u.lang = 'es-ES';
-      window.speechSynthesis.speak(u);
-    }
-  }
-  window.hablarNino = hablarNino;
-
-  document.addEventListener('click', function(e) {
-    const target = e.target.closest('button, .card, .tile, .item, .vocal, .vowel, .numero, .number, [data-speak], [data-value], [data-sound], a, div, span');
-    if (!target) return;
-
-    const attrVal = target.getAttribute('data-speak') || target.getAttribute('data-value') || target.getAttribute('data-sound');
-    if (attrVal) {
-      hablarNino(attrVal);
-      return;
-    }
-
-    const raw = (target.innerText || target.textContent || '').trim();
-    const vowels = ['a', 'e', 'i', 'o', 'u'];
-    const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
-    const low = raw.toLowerCase();
-
-    if (vowels.includes(low) || numbers.includes(low)) {
-      hablarNino(low);
-    }
-  }, true);
-})();
-</script>
-
-
-<script>
-(function() {
-  function hablarNino(texto) {
-    if (!texto) return;
-    const limpio = String(texto).trim().toLowerCase();
-    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
-      window.AndroidBridge.speak(limpio);
-      return;
-    }
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(limpio);
-      u.lang = 'es-ES';
-      window.speechSynthesis.speak(u);
-    }
-  }
-  window.hablarNino = hablarNino;
-
-  document.addEventListener('click', function(e) {
-    const target = e.target.closest('button, .card, .tile, .item, .vocal, .vowel, .numero, .number, [data-speak], [data-value], [data-sound], a, div, span');
-    if (!target) return;
-
-    const attrVal = target.getAttribute('data-speak') || target.getAttribute('data-value') || target.getAttribute('data-sound');
-    if (attrVal) {
-      hablarNino(attrVal);
-      return;
-    }
-
-    const raw = (target.innerText || target.textContent || '').trim();
-    const vowels = ['a', 'e', 'i', 'o', 'u'];
-    const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
-    const low = raw.toLowerCase();
-
-    if (vowels.includes(low) || numbers.includes(low)) {
-      hablarNino(low);
-    }
-  }, true);
-})();
-</script>
-
 </body>
 </html>
