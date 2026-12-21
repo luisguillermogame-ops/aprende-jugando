@@ -67,9 +67,9 @@
     .display-badge {
       position: absolute;
       left: 50%;
-      top: 29.2%;
+      top: 26.8%;
       transform: translate(-50%, -50%);
-      min-width: 150px;
+      min-width: 130px;
       padding: 2px 18px;
       border-radius: 999px;
       background: linear-gradient(180deg, #dff5fd 0%, #bce7f8 100%);
@@ -278,60 +278,127 @@
   </section>
 
   <script>
-    let lastSpeakTime = 0;
-    let lastSpeakWord = '';
+  let lastSpeakTime = 0, lastSpeakWord = '', modo = 'libre', objetivo = null, puntos = 0, bloqueadoRonda = false;
 
-    function hablarNino(texto) {
-      if (!texto) return;
-      const limpio = String(texto).trim().toLowerCase();
-      const ahora = Date.now();
-      if (limpio === lastSpeakWord && ahora - lastSpeakTime < 280) return;
-      lastSpeakWord = limpio;
-      lastSpeakTime = ahora;
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
-        window.AndroidBridge.speak(limpio);
-        return;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(limpio);
-        u.lang = 'es-ES';
-        window.speechSynthesis.speak(u);
-      }
+  function hablarNino(texto, forzar) {
+    if (!texto) return;
+    const limpio = String(texto).trim().toLowerCase(), ahora = Date.now();
+    if (!forzar && limpio === lastSpeakWord && ahora - lastSpeakTime < 280) return;
+    lastSpeakWord = limpio; lastSpeakTime = ahora;
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      window.AndroidBridge.speak(limpio);
+      return;
     }
-
-    function actualizarIndicador(label, color) {
-      const badge = document.getElementById('display-badge');
-      if (!badge || !label) return;
-      badge.textContent = label;
-      if (color) badge.style.color = color;
-      badge.classList.remove('pop');
-      void badge.offsetWidth;
-      badge.classList.add('pop');
-      setTimeout(() => badge.classList.remove('pop'), 180);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = 'es-ES';
+      window.speechSynthesis.speak(u);
     }
+  }
 
-    function irAJuego() {
-      document.getElementById('screen-home').classList.remove('active');
-      document.getElementById('screen-game').classList.add('active');
+  function actualizarIndicador(label, color) {
+    const badge = document.getElementById('display-badge');
+    if (!badge || !label) return;
+    badge.textContent = label;
+    if (color) badge.style.color = color;
+    badge.classList.remove('pop');
+    void badge.offsetWidth;
+    badge.classList.add('pop');
+    setTimeout(() => badge.classList.remove('pop'), 180);
+  }
+
+  function actualizarMarcador() {
+    const pill = document.getElementById('score-pill');
+    if (!pill) return;
+    pill.textContent = '★ ' + puntos;
+    pill.classList.toggle('visible', modo === 'reto');
+  }
+
+  function siguienteObjetivo() {
+    const items = Array.from(document.querySelectorAll('[data-speak]'));
+    if (!items.length) return;
+    const pool = items.filter(el => el.getAttribute('data-speak') !== (objetivo && objetivo.speak));
+    const lista = pool.length ? pool : items;
+    const elegido = lista[Math.floor(Math.random() * lista.length)];
+    objetivo = {
+      speak: elegido.getAttribute('data-speak'),
+      label: elegido.getAttribute('data-label') || elegido.getAttribute('data-speak'),
+      color: elegido.getAttribute('data-color') || '#ff5b8a'
+    };
+    bloqueadoRonda = false;
+    actualizarIndicador('? ' + objetivo.label, objetivo.color);
+    hablarNino('busca ' + objetivo.speak, true);
+  }
+
+  function alternarModo() {
+    const btn = document.getElementById('mode-btn');
+    if (modo === 'libre') {
+      modo = 'reto';
+      puntos = 0;
+      if (btn) { btn.textContent = 'Libre'; btn.classList.add('active-mode'); }
+      actualizarMarcador();
+      siguienteObjetivo();
+    } else {
+      modo = 'libre';
+      objetivo = null;
+      bloqueadoRonda = false;
+      if (btn) { btn.textContent = 'Reto'; btn.classList.remove('active-mode'); }
+      actualizarMarcador();
+      actualizarIndicador('uno', '#ff5b8a');
+      hablarNino('modo libre', true);
+    }
+  }
+
+  function irAJuego() {
+    document.getElementById('screen-home').classList.remove('active');
+    document.getElementById('screen-game').classList.add('active');
+    actualizarMarcador();
+    if (modo === 'reto') {
+      siguienteObjetivo();
+    } else {
       actualizarIndicador('uno', '#ff5b8a');
       hablarNino('números y vocales');
     }
+  }
 
-    function irAInicio() {
-      document.getElementById('screen-game').classList.remove('active');
-      document.getElementById('screen-home').classList.add('active');
+  function irAInicio() {
+    document.getElementById('screen-game').classList.remove('active');
+    document.getElementById('screen-home').classList.add('active');
+  }
+
+  document.addEventListener('pointerdown', function(e) {
+    const btn = e.target.closest('[data-speak]');
+    if (!btn) return;
+    const speak = btn.getAttribute('data-speak');
+    const label = btn.getAttribute('data-label') || speak;
+    const color = btn.getAttribute('data-color');
+
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 200);
+
+    if (modo !== 'reto') {
+      actualizarIndicador(label, color);
+      hablarNino(speak);
+      return;
     }
 
-    document.addEventListener('pointerdown', function(e) {
-      const btn = e.target.closest('[data-speak]');
-      if (!btn) return;
-      btn.classList.add('pressed');
-      setTimeout(() => btn.classList.remove('pressed'), 200);
-      actualizarIndicador(btn.getAttribute('data-label') || btn.getAttribute('data-speak'), btn.getAttribute('data-color'));
-      hablarNino(btn.getAttribute('data-speak'));
-    }, { passive: true });
-  </script>
+    if (bloqueadoRonda || !objetivo) return;
+    if (speak === objetivo.speak) {
+      bloqueadoRonda = true;
+      puntos += 1;
+      actualizarMarcador();
+      actualizarIndicador(label, '#16a34a');
+      btn.classList.add('right');
+      setTimeout(() => btn.classList.remove('right'), 650);
+      hablarNino('muy bien, ' + speak, true);
+      setTimeout(siguienteObjetivo, 1150);
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 350);
+      hablarNino('intenta de nuevo, busca ' + objetivo.speak, true);
+    }
+  }, { passive: true });
+</script>
 </body>
 </html>
