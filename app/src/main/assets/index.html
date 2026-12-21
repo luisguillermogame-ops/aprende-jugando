@@ -97,7 +97,7 @@
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1;
-      text-transform: uppercase;
+      text-transform: lowercase;
       -webkit-text-stroke: 2px #4c1d95;
       text-shadow: 0 4px 0 rgba(0,0,0,0.18);
     }
@@ -223,11 +223,11 @@
       { label: "8",  speech: "ocho",   color: "c-pink" },
       { label: "9",  speech: "nueve",  color: "c-coral" },
       { label: "10", speech: "diez",   color: "c-lime" },
-      { label: "A",  speech: "a",      color: "c-yellow" },
-      { label: "E",  speech: "e",      color: "c-blue" },
-      { label: "I",  speech: "i",      color: "c-purple" },
-      { label: "O",  speech: "o",      color: "c-teal" },
-      { label: "U",  speech: "u",      color: "c-yellow" }
+      { label: "a",  speech: "a",      color: "c-yellow" },
+      { label: "e",  speech: "e",      color: "c-blue" },
+      { label: "i",  speech: "i",      color: "c-purple" },
+      { label: "o",  speech: "o",      color: "c-teal" },
+      { label: "u",  speech: "u",      color: "c-yellow" }
     ];
 
     const paletaLetras = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#a855f7", "#ec4899"];
@@ -275,19 +275,45 @@
     });
   </script>
 
+
 <script>
-function hablarNino(texto) {
-  if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
-    window.AndroidBridge.speak(String(texto));
-    return;
+(function() {
+  function hablarNino(texto) {
+    if (!texto) return;
+    const limpio = String(texto).trim().toLowerCase();
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      window.AndroidBridge.speak(limpio);
+      return;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = 'es-ES';
+      window.speechSynthesis.speak(u);
+    }
   }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(texto));
-    u.lang = 'es-ES';
-    window.speechSynthesis.speak(u);
-  }
-}
+  window.hablarNino = hablarNino;
+
+  document.addEventListener('click', function(e) {
+    const target = e.target.closest('button, .card, .tile, .item, .vocal, .vowel, .numero, .number, [data-speak], [data-value], [data-sound], a, div, span');
+    if (!target) return;
+
+    const attrVal = target.getAttribute('data-speak') || target.getAttribute('data-value') || target.getAttribute('data-sound');
+    if (attrVal) {
+      hablarNino(attrVal);
+      return;
+    }
+
+    const raw = (target.innerText || target.textContent || '').trim();
+    const vowels = ['a', 'e', 'i', 'o', 'u'];
+    const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+    const low = raw.toLowerCase();
+
+    if (vowels.includes(low) || numbers.includes(low)) {
+      hablarNino(low);
+    }
+  }, true);
+})();
 </script>
 
 </body>
