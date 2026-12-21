@@ -63,24 +63,104 @@
       -webkit-user-drag: none;
     }
 
-    /* Bordes de calibración alineados a la captura */
+    /* Franja limpia de vocales con corazones decorativos (oculta las vocales quemadas del fondo) */
+    .vowels-cover {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 25.5%;
+      background: linear-gradient(180deg, #8fd35c 0%, #6eb843 100%);
+      border-top: 4px solid #4c8c2a;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px 16px;
+      overflow: hidden;
+    }
+    .hearts-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .heart {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 2px 0 rgba(219, 39, 119, 0.25);
+      user-select: none;
+      line-height: 1;
+    }
+    .h1 { left: 6%;  top: 16%; font-size: 20px; color: rgba(255, 105, 135, 0.65); }
+    .h2 { left: 22%; top: 68%; font-size: 18px; color: rgba(255, 255, 255, 0.75); }
+    .h3 { left: 48%; top: 12%; font-size: 16px; color: rgba(255, 230, 240, 0.75); }
+    .h4 { right: 18%; top: 20%; font-size: 20px; color: rgba(255, 105, 135, 0.65); }
+    .h5 { right: 7%;  top: 64%; font-size: 22px; color: rgba(255, 255, 255, 0.75); }
+    .h6 { left: 50%; bottom: 6%; transform: translateX(-50%); font-size: 18px; color: rgba(255, 90, 125, 0.6); }
+
+    .vowels-title,
+    .vowels-row {
+      position: relative;
+      z-index: 1;
+    }
+    .vowels-title {
+      align-self: center;
+      background: #a46838;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1px;
+      padding: 3px 14px;
+      border-radius: 10px;
+      border: 2px solid #6d3f1d;
+      box-shadow: 0 2px 0 #6d3f1d;
+    }
+    .vowels-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .vowel-btn {
+      width: 82px;
+      height: 60px;
+      border: 3px solid #ffffff;
+      border-radius: 16px;
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+    .vowel-btn.pressed {
+      transform: scale(0.93);
+      filter: brightness(1.18);
+    }
+    .v-a { background: #f4b41a; box-shadow: 0 4px 0 #b77d00; }
+    .v-e { background: #2d89ef; box-shadow: 0 4px 0 #18579e; }
+    .v-i { background: #8c52ff; box-shadow: 0 4px 0 #5728b8; }
+    .v-o { background: #17a2b8; box-shadow: 0 4px 0 #0c6573; }
+    .v-u { background: #f29d18; box-shadow: 0 4px 0 #ad6900; }
+
+    /* Zonas táctiles invisibles de números 1-10 (ya calibradas) */
     .hit {
       position: absolute;
-      border: 2px solid rgba(255, 255, 255, 0.7);
+      border: 0;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.08);
+      background: transparent;
       cursor: pointer;
       padding: 0;
       touch-action: manipulation;
-      transition: background 0.12s ease, transform 0.12s ease;
+      z-index: 3;
     }
     .hit.pressed {
-      background: rgba(255, 255, 0, 0.45);
-      border-color: #ffffff;
-      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.38);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
     }
 
-    /* Números 1-10 */
     .n1  { left: 13.5%; top: 37.8%; width: 22.5%; height: 7.4%; }
     .n2  { left: 38.8%; top: 37.8%; width: 22.5%; height: 7.4%; }
     .n3  { left: 64.0%; top: 37.8%; width: 22.5%; height: 7.4%; }
@@ -94,14 +174,6 @@
     .n9  { left: 64.0%; top: 55.8%; width: 22.5%; height: 7.4%; }
 
     .n10 { left: 38.8%; top: 64.8%; width: 22.5%; height: 7.4%; }
-
-        /* Vocales en minúscula: a, e, i, o, u (calibradas sobre captura) */
-    .va  { left: 26.8%; top: 78.2%; width: 22.2%; height: 6.4%; }
-    .ve  { left: 52.0%; top: 78.2%; width: 22.2%; height: 6.4%; }
-
-    .vi  { left: 14.3%; top: 85.9%; width: 22.2%; height: 6.4%; }
-    .vo  { left: 39.5%; top: 85.9%; width: 22.2%; height: 6.4%; }
-    .vu  { left: 64.7%; top: 85.9%; width: 22.2%; height: 6.4%; }
 
     .back-btn {
       position: absolute;
@@ -126,7 +198,7 @@
   <section id="screen-game" class="screen">
     <div class="board-frame">
       <button class="back-btn" onclick="irAInicio()">Inicio</button>
-      <img class="board-img" src="tablero.jpg" alt="Números y vocales" />
+      <img class="board-img" src="tablero.jpg" alt="Números" />
 
       <button class="hit n1"  type="button" data-speak="uno"></button>
       <button class="hit n2"  type="button" data-speak="dos"></button>
@@ -139,11 +211,26 @@
       <button class="hit n9"  type="button" data-speak="nueve"></button>
       <button class="hit n10" type="button" data-speak="diez"></button>
 
-      <button class="hit va" type="button" data-speak="a"></button>
-      <button class="hit ve" type="button" data-speak="e"></button>
-      <button class="hit vi" type="button" data-speak="i"></button>
-      <button class="hit vo" type="button" data-speak="o"></button>
-      <button class="hit vu" type="button" data-speak="u"></button>
+      <div class="vowels-cover">
+        <div class="hearts-bg" aria-hidden="true">
+          <span class="heart h1">♥</span>
+          <span class="heart h2">♥</span>
+          <span class="heart h3">♥</span>
+          <span class="heart h4">♥</span>
+          <span class="heart h5">♥</span>
+          <span class="heart h6">♥</span>
+        </div>
+        <div class="vowels-title">VOCALES</div>
+        <div class="vowels-row">
+          <button class="vowel-btn v-a" type="button" data-speak="a">a</button>
+          <button class="vowel-btn v-e" type="button" data-speak="e">e</button>
+        </div>
+        <div class="vowels-row">
+          <button class="vowel-btn v-i" type="button" data-speak="i">i</button>
+          <button class="vowel-btn v-o" type="button" data-speak="o">o</button>
+          <button class="vowel-btn v-u" type="button" data-speak="u">u</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -186,7 +273,7 @@
       const btn = e.target.closest('[data-speak]');
       if (!btn) return;
       btn.classList.add('pressed');
-      setTimeout(() => btn.classList.remove('pressed'), 220);
+      setTimeout(() => btn.classList.remove('pressed'), 200);
       hablarNino(btn.getAttribute('data-speak'));
     }, { passive: true });
   </script>
