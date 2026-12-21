@@ -63,7 +63,39 @@
       -webkit-user-drag: none;
     }
 
-    /* Franja limpia de vocales con corazones decorativos (oculta las vocales quemadas del fondo) */
+    /* Indicador dinámico debajo del arcoíris (tapa el "uno" fijo del fondo) */
+    .display-badge {
+      position: absolute;
+      left: 50%;
+      top: 29.2%;
+      transform: translate(-50%, -50%);
+      min-width: 150px;
+      padding: 2px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #dff5fd 0%, #bce7f8 100%);
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 10px rgba(30, 80, 120, 0.16);
+      z-index: 4;
+      pointer-events: none;
+      text-align: center;
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      color: #ff5b8a;
+      text-shadow:
+        -2px -2px 0 #fff,
+         2px -2px 0 #fff,
+        -2px  2px 0 #fff,
+         2px  2px 0 #fff,
+         0 3px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+    .display-badge.pop {
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* Franja limpia de vocales con corazones decorativos */
     .vowels-cover {
       position: absolute;
       left: 0;
@@ -200,16 +232,18 @@
       <button class="back-btn" onclick="irAInicio()">Inicio</button>
       <img class="board-img" src="tablero.jpg" alt="Números" />
 
-      <button class="hit n1"  type="button" data-speak="uno"></button>
-      <button class="hit n2"  type="button" data-speak="dos"></button>
-      <button class="hit n3"  type="button" data-speak="tres"></button>
-      <button class="hit n4"  type="button" data-speak="cuatro"></button>
-      <button class="hit n5"  type="button" data-speak="cinco"></button>
-      <button class="hit n6"  type="button" data-speak="seis"></button>
-      <button class="hit n7"  type="button" data-speak="siete"></button>
-      <button class="hit n8"  type="button" data-speak="ocho"></button>
-      <button class="hit n9"  type="button" data-speak="nueve"></button>
-      <button class="hit n10" type="button" data-speak="diez"></button>
+      <div id="display-badge" class="display-badge" aria-live="polite">uno</div>
+
+      <button class="hit n1"  type="button" data-speak="uno"    data-label="uno"    data-color="#ef4444"></button>
+      <button class="hit n2"  type="button" data-speak="dos"    data-label="dos"    data-color="#f97316"></button>
+      <button class="hit n3"  type="button" data-speak="tres"   data-label="tres"   data-color="#eab308"></button>
+      <button class="hit n4"  type="button" data-speak="cuatro" data-label="cuatro" data-color="#65a30d"></button>
+      <button class="hit n5"  type="button" data-speak="cinco"  data-label="cinco"  data-color="#0d9488"></button>
+      <button class="hit n6"  type="button" data-speak="seis"   data-label="seis"   data-color="#2563eb"></button>
+      <button class="hit n7"  type="button" data-speak="siete"  data-label="siete"  data-color="#7c3aed"></button>
+      <button class="hit n8"  type="button" data-speak="ocho"   data-label="ocho"   data-color="#db2777"></button>
+      <button class="hit n9"  type="button" data-speak="nueve"  data-label="nueve"  data-color="#ea580c"></button>
+      <button class="hit n10" type="button" data-speak="diez"   data-label="diez"   data-color="#16a34a"></button>
 
       <div class="vowels-cover">
         <div class="hearts-bg" aria-hidden="true">
@@ -222,13 +256,13 @@
         </div>
         <div class="vowels-title">VOCALES</div>
         <div class="vowels-row">
-          <button class="vowel-btn v-a" type="button" data-speak="a">a</button>
-          <button class="vowel-btn v-e" type="button" data-speak="e">e</button>
+          <button class="vowel-btn v-a" type="button" data-speak="a" data-label="a" data-color="#f4b41a">a</button>
+          <button class="vowel-btn v-e" type="button" data-speak="e" data-label="e" data-color="#2d89ef">e</button>
         </div>
         <div class="vowels-row">
-          <button class="vowel-btn v-i" type="button" data-speak="i">i</button>
-          <button class="vowel-btn v-o" type="button" data-speak="o">o</button>
-          <button class="vowel-btn v-u" type="button" data-speak="u">u</button>
+          <button class="vowel-btn v-i" type="button" data-speak="i" data-label="i" data-color="#8c52ff">i</button>
+          <button class="vowel-btn v-o" type="button" data-speak="o" data-label="o" data-color="#17a2b8">o</button>
+          <button class="vowel-btn v-u" type="button" data-speak="u" data-label="u" data-color="#f29d18">u</button>
         </div>
       </div>
     </div>
@@ -258,9 +292,21 @@
       }
     }
 
+    function actualizarIndicador(label, color) {
+      const badge = document.getElementById('display-badge');
+      if (!badge || !label) return;
+      badge.textContent = label;
+      if (color) badge.style.color = color;
+      badge.classList.remove('pop');
+      void badge.offsetWidth;
+      badge.classList.add('pop');
+      setTimeout(() => badge.classList.remove('pop'), 180);
+    }
+
     function irAJuego() {
       document.getElementById('screen-home').classList.remove('active');
       document.getElementById('screen-game').classList.add('active');
+      actualizarIndicador('uno', '#ff5b8a');
       hablarNino('números y vocales');
     }
 
@@ -274,6 +320,7 @@
       if (!btn) return;
       btn.classList.add('pressed');
       setTimeout(() => btn.classList.remove('pressed'), 200);
+      actualizarIndicador(btn.getAttribute('data-label') || btn.getAttribute('data-speak'), btn.getAttribute('data-color'));
       hablarNino(btn.getAttribute('data-speak'));
     }, { passive: true });
   </script>
