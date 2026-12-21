@@ -315,6 +315,12 @@
     pill.classList.toggle('visible', modo === 'reto');
   }
 
+  function frasePista(speak) {
+    const vocales = ['a', 'e', 'i', 'o', 'u'];
+    if (vocales.includes(speak)) return 'búscame la vocal ' + speak;
+    return 'búscame el número ' + speak;
+  }
+
   function siguienteObjetivo() {
     const items = Array.from(document.querySelectorAll('[data-speak]'));
     if (!items.length) return;
@@ -328,7 +334,7 @@
     };
     bloqueadoRonda = false;
     actualizarIndicador('? ' + objetivo.label, objetivo.color);
-    hablarNino('busca ' + objetivo.speak, true);
+    hablarNino(frasePista(objetivo.speak), true);
   }
 
   function alternarModo() {
@@ -396,7 +402,7 @@
     } else {
       btn.classList.add('wrong');
       setTimeout(() => btn.classList.remove('wrong'), 350);
-      hablarNino('intenta de nuevo, busca ' + objetivo.speak, true);
+      hablarNino('intenta de nuevo, ' + frasePista(objetivo.speak), true);
     }
   }, { passive: true });
 </script>
