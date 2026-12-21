@@ -274,5 +274,21 @@
       });
     });
   </script>
+
+<script>
+function hablarNino(texto) {
+  if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+    window.AndroidBridge.speak(String(texto));
+    return;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(texto));
+    u.lang = 'es-ES';
+    window.speechSynthesis.speak(u);
+  }
+}
+</script>
+
 </body>
 </html>
